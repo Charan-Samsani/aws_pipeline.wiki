@@ -1,6 +1,6 @@
 # **AWS CI/CD PIPELINE**
 
-_In this pipeline, we are gonna use the following AWS services:_
+_**In this pipeline, we are gonna use the following AWS services:**_
 
 	1. Identity Access Management (IAM)
 	2. CodeCommit
