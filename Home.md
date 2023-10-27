@@ -1,4 +1,4 @@
-# **AWS CICD PIPELINE**
+# **AWS CI/CD PIPELINE**
 
 _In this pipeline, we are gonna use the following AWS services:_
 
