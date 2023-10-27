@@ -2,6 +2,8 @@
 
 _**In this pipeline, we are gonna use the following AWS services:**_
 
+![AWS pipeline](https://github.com/Charan-Samsani/aws_pipeline/blob/main/cicd_pipeline.png)
+
 	1. Identity Access Management (IAM)
 	2. CodeCommit
 	3. CodeBuild
