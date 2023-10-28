@@ -112,4 +112,131 @@ _Environment:_
 
 ### SIMPLE STORAGE SERVICE ( S3 ):
 
+***
 
+### CODEDEPLOY:
+
+Create a new application. 
+
+Provide an appropriate name for that new appliaction. 
+Then select the compute platform. You can choose from EC2/on-premise, Amazon ECS, AWS lambda. For us it's going to be "EC2/on-premises".
+
+Create a deployment group.
+
+By creating adeployment group you can add multiple compute platforms to that deployment group and perform Continuous deployment.
+provide an appropriate name for our new deployment group.
+
+
+Service role.
+
+just line any other service we need a servile role from IAM for our codedeploy service to communicate and exchange resources with the target EC2 instance.
+Now select a service role which enables us to do so.
+
+Deployment type. 
+
+You will have two pptions to select from In-place and blue/green
+For now lets select the in-place deployment type.
+With this type of deployment the instance will be briefly taken offline during deployment for it's update.
+It will remain in offline state until the deployment is completed.
+
+Environment configuration.
+
+NOTE: For this we need an EC2 instance.
+Now you gonna the configure the environment into which the application should be deployed.
+Previously we selected our compute platform to be EC2/on-premises, according to that we now have three options for our environment.
+They are 
+	Amazon EC2 auto scaling groups
+	Amazon EC2 instances
+	On-premises instances
+
+Select Amazon EC2 instance as we are going to deploy oue application onto an EC2 instance.
+Provide the necessary EC2 instance details. 
+
+code-deploy agent configuration
+
+Set the install AWS code-deploy agent to "NEVER"
+We are going to to install the code-deploy agent manually in our EC2 instance.
+
+DISABLE LOAD BALANCING in the end before clicking on "create deployment group" option.
+
+setting up AWS code-deploy agent :
+
+connect to the EC2 instance you created earlier. This instance is where we are going to deploy the application.
+switch to root user.
+create the install.sh file. 
+open the file and paste the script which is given below.
+
+
+`#!/bin/bash   `
+`sudo apt-get update `
+`sudo apt-get install ruby-full ruby-webrick wget -y `
+`cd /tmp `
+`wget https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/releases/codedeploy-agent_1.3.2-1902_all.deb `
+`mkdir codedeploy-agent_1.3.2-1902_ubuntu22 `
+`dpkg-deb -R codedeploy-agent_1.3.2-1902_all.deb codedeploy-agent_1.3.2-1902_ubuntu22 `
+`sed 's/Depends:.*/Depends:ruby3.0/' -i ./codedeploy-agent_1.3.2-1902_ubuntu22/DEBIAN/control `
+`dpkg-deb -b codedeploy-agent_1.3.2-1902_ubuntu22/ `
+`sudo dpkg -i codedeploy-agent_1.3.2-1902_ubuntu22.deb `
+`systemctl list-units --type=service | grep codedeploy `
+`sudo service codedeploy-agent status`
+
+
+NOTE: The code-deploy agent is differnet for different regions. The region of the EC2 instance and the region of the S3 bucket and the region of the code-deploy agent should be the same. So modify the code-deploy link in the script before executing it.
+
+save and exit.
+run the script using the command "sh install.sh"
+Now the code-deploy agent is up and running in our EC2 instance.
+
+We did all of this to do a specific task. We need code-deploy agent to run a "appspec.yml" file on the EC2 instance on behalf of us as part of CICD.
+This appspec.yml is configuration file which will deploy our application onto the EC2 instance.
+
+Now go to your appliaction in code-deploy and click on create deployment.
+	select the deployment group.
+	Select revision type
+		My application is stored in S3 bucket.
+This will ask you the S3 bucket URL, which is the you revision location.
+Provide the revision file type.
+No click on create deployment.
+you deployment will start after clicking on the create deployment button but, the deployment will be failed.
+
+The deployment failed beacause the EC2 doesnt hava any roles to get the files from S3 bucket. 
+So go ahead and crete a role for the EC2 instance with required permissions policies that enables it to access the files from S3 bucket.
+After creating and assaigning the role to that EC2 instance. Connect to that instance then restart the code-deploy service. For that we can use the command "sudo service codedeploy-agent restart".
+After some time the codedeploy agent will restart. 
+You can see the status of the codedeploy agent using the command "sudo service codedeploy-agent status".
+
+Now if you click on retry deployment teh deployment will be a success. and you can acces your application through your EC2 instance public ipv4 address from any web browser.
+
+
+CODE PIPELINE :
+
+step 1 Choose pipeline settings :
+
+	Choose pipeline name.
+	Create a new service role.
+	Provide the role name.
+	Allow AWS code pipeline to create a new service role on behalf of you.
+
+step 2 Source provider :
+
+	Select codecommit as our source provider.
+	Provide repository name.
+	Provide branch name.
+	Choose AWS code pipeline as the change detection options.
+	Choose code pipeline default as the output artifact format.
+
+step 3 Build stage :
+
+	Select code build as our build provider.
+	Provide the region for code build.
+	Provide name of the build project.
+	Select single build as build type.
+
+step 4 Deploy satge :
+
+	Select codedeploy as our source provider.
+	Select region for code deploy.
+	Provide the application name.
+	provide the deployment group.
+
+Review your pipeline
