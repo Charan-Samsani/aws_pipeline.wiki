@@ -167,19 +167,25 @@ create the install.sh file.
 open the file and paste the script which is given below.
 
 
-`#!/bin/bash   `
-`sudo apt-get update `
-`sudo apt-get install ruby-full ruby-webrick wget -y `
-`cd /tmp `
-`wget https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/releases/codedeploy-agent_1.3.2-1902_all.deb `
-`mkdir codedeploy-agent_1.3.2-1902_ubuntu22 `
-`dpkg-deb -R codedeploy-agent_1.3.2-1902_all.deb codedeploy-agent_1.3.2-1902_ubuntu22 `
-`sed 's/Depends:.*/Depends:ruby3.0/' -i ./codedeploy-agent_1.3.2-1902_ubuntu22/DEBIAN/control `
-`dpkg-deb -b codedeploy-agent_1.3.2-1902_ubuntu22/ `
-`sudo dpkg -i codedeploy-agent_1.3.2-1902_ubuntu22.deb `
-`systemctl list-units --type=service | grep codedeploy `
-`sudo service codedeploy-agent status`
-
+	#!/bin/bash
+	
+	# Update the package lists
+	sudo yum update -y
+	
+	# Install dependencies
+	sudo yum install ruby wget -y
+	
+	# Download and install the CodeDeploy agent
+	cd /tmp
+	wget https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/latest/codedeploy-agent.noarch.rpm
+	sudo yum install codedeploy-agent.noarch.rpm -y
+	
+	# Start and enable the CodeDeploy agent
+	sudo service codedeploy-agent start
+	sudo chkconfig codedeploy-agent on
+	
+	# Check the status of the CodeDeploy agent
+	sudo service codedeploy-agent status
 
 NOTE: The code-deploy agent is differnet for different regions. The region of the EC2 instance and the region of the S3 bucket and the region of the code-deploy agent should be the same. So modify the code-deploy link in the script before executing it.
 
