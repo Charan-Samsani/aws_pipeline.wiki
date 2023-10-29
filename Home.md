@@ -177,7 +177,7 @@ open the file and paste the script which is given below.
 	
 	# Download and install the CodeDeploy agent
 	cd /tmp
-	wget https://aws-codedeploy-us-east-1.s3.us-east-1.amazonaws.com/latest/codedeploy-agent.noarch.rpm
+	wget https://aws-codedeploy-ap-south-1.s3.ap-south-1.amazonaws.com/latest/codedeploy-agent.noarch.rpm
 	sudo yum install codedeploy-agent.noarch.rpm -y
 	
 	# Start and enable the CodeDeploy agent
